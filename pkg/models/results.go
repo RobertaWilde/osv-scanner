@@ -10,6 +10,7 @@ import (
 	"github.com/google/osv-scalibr/inventory"
 	"github.com/google/osv-scalibr/inventory/vex"
 	"github.com/google/osv-scanner/v2/internal/identifiers"
+	"github.com/google/osv-scanner/v2/internal/rangemerg"
 	"github.com/ossf/osv-schema/bindings/go/osvschema"
 	"google.golang.org/protobuf/encoding/protojson"
 )
@@ -205,12 +206,16 @@ type License string
 // PackageVulns grouped by package
 // TODO: rename this to be Package as it now includes license information too.
 type PackageVulns struct {
-	Package           PackageInfo                `json:"package"`
-	DepGroups         []string                   `json:"dependency_groups,omitempty"`
-	Vulnerabilities   []*osvschema.Vulnerability `json:"vulnerabilities,omitempty"`
-	Groups            []GroupInfo                `json:"groups,omitempty"`
-	Licenses          []License                  `json:"licenses,omitempty"`
-	LicenseViolations []License                  `json:"license_violations,omitempty"`
+	Package         PackageInfo                `json:"package"`
+	DepGroups       []string                   `json:"dependency_groups,omitempty"`
+	Vulnerabilities []*osvschema.Vulnerability `json:"vulnerabilities,omitempty"`
+	Groups          []GroupInfo                `json:"groups,omitempty"`
+	// RangeGroups merges hits that refer to the same component and advisory
+	// family across several advisory ranges. It is additive: existing consumers
+	// that only read Groups and Vulnerabilities keep the same output.
+	RangeGroups       []rangemerg.MergedSet `json:"range_groups,omitempty"`
+	Licenses          []License             `json:"licenses,omitempty"`
+	LicenseViolations []License             `json:"license_violations,omitempty"`
 }
 
 // MarshalJSON implements the json.Marshaler interface.

@@ -270,6 +270,46 @@ osv-scanner scan --format json -L path/to/lockfile > /path/to/file.json
 
 </details>
 
+#### Advisory range merging
+
+A single component can match several advisory ranges that describe the same
+advisory, for example when an upstream advisory and a redistributed Linux
+distribution advisory publish different ranges for the same CVE. osv-scanner
+groups those hits by component identity and advisory family (the alias group
+the advisories already share) and merges their ranges into one interval set, so
+the report describes one finding instead of one finding per range.
+
+The merged result is exposed in the JSON output as an additive
+`range_groups` field on each package. Existing consumers that only read
+`vulnerabilities` and `groups` are unaffected:
+
+```json
+{
+  "range_groups": [
+    {
+      "Component": { "Ecosystem": "npm", "Name": "left-pad", "Purl": "" },
+      "Family": "CVE-1",
+      "Ranges": [
+        {
+          "Lower": { "Version": "1.0.0", "Kind": 2 },
+          "Upper": { "Version": "2.5.0", "Kind": 1 }
+        }
+      ],
+      "Primary": { "Advisory": { "ID": "GHSA-1", "Source": "ghsa" } },
+      "Members": []
+    }
+  ]
+}
+```
+
+Endpoint `Kind` values are `0` for unbounded, `1` for exclusive and `2` for
+inclusive. Priority between contributing advisories first prefers the advisory
+source rank (upstream databases above redistributed trackers) and then the
+precision of the range (exact semver ranges above bounded and open ranges); the
+winning hit is recorded in `Primary`. Every contributing hit, including hits
+whose interval was empty, is retained in `Members` and available through the
+provenance API for traceability.
+
 ---
 
 ### SARIF
