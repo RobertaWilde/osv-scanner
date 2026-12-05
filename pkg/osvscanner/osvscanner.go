@@ -22,7 +22,9 @@ import (
 	"github.com/google/osv-scalibr/stats"
 	"github.com/google/osv-scanner/v2/internal/cmdlogger"
 	"github.com/google/osv-scanner/v2/internal/config"
+	"github.com/google/osv-scanner/v2/internal/imodels"
 	"github.com/google/osv-scanner/v2/internal/imodels/results"
+	"github.com/google/osv-scanner/v2/internal/namesimilarity"
 	"github.com/google/osv-scanner/v2/internal/output"
 	localscalibr "github.com/google/osv-scanner/v2/internal/scalibr"
 	"github.com/google/osv-scanner/v2/internal/scalibrannotator/filter"
@@ -99,7 +101,8 @@ type ExternalAccessors struct {
 // ErrNoPackagesFound for when no packages are found during a scan.
 var ErrNoPackagesFound = errors.New("no packages found in scan")
 
-// ErrVulnerabilitiesFound includes vulnerabilities, license violations, and package deprecation,
+// ErrVulnerabilitiesFound includes vulnerabilities, license violations, package deprecation,
+// and suspicious package names,
 // however, will not be raised if only uncalled vulnerabilities are found.
 var ErrVulnerabilitiesFound = errors.New("vulnerabilities found")
 
@@ -285,6 +288,7 @@ func DoContainerScan(actions ScannerActions) (models.VulnerabilityResults, error
 
 func finalizeScanResult(scanResult results.ScanResults, actions ScannerActions) (models.VulnerabilityResults, error) {
 	vulnerabilityResults := buildVulnerabilityResults(actions, &scanResult)
+	vulnerabilityResults.SuspiciousPackages = detectSuspiciousPackages(&scanResult)
 
 	if actions.ScanLicensesSummary {
 		vulnerabilityResults.LicenseSummary = buildLicenseSummary(&scanResult)
@@ -343,6 +347,20 @@ func finalizeScanResult(scanResult results.ScanResults, actions ScannerActions) 
 	return vulnerabilityResults, determineReturnErr(vulnerabilityResults, actions.ShowAllVulns)
 }
 
+func detectSuspiciousPackages(scanResult *results.ScanResults) []models.SuspiciousPackage {
+	packages := make([]namesimilarity.Package, 0, len(scanResult.Inventory.Packages))
+	for _, pkg := range scanResult.Inventory.Packages {
+		info := imodels.PackageInfo(pkg)
+		packages = append(packages, namesimilarity.Package{
+			Name:      info.Name,
+			Ecosystem: info.Ecosystem,
+			Source:    imodels.Location(pkg),
+		})
+	}
+
+	return namesimilarity.Detect(packages)
+}
+
 func buildLicenseSummary(scanResults *results.ScanResults) []models.LicenseCount {
 	var licenseSummary []models.LicenseCount
 
@@ -391,6 +409,10 @@ func buildLicenseSummary(scanResults *results.ScanResults) []models.LicenseCount
 // determineReturnErr determines whether we found a "vulnerability" or not,
 // and therefore whether we should return a ErrVulnerabilityFound error.
 func determineReturnErr(vulnResults models.VulnerabilityResults, showAllVulns bool) error {
+	if len(vulnResults.SuspiciousPackages) > 0 {
+		return ErrVulnerabilitiesFound
+	}
+
 	if len(vulnResults.Results) > 0 {
 		var vuln bool
 		onlyUnimportantVuln := true

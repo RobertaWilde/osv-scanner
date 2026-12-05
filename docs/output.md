@@ -36,6 +36,21 @@ And if you are performing layer scanning, osv-scanner additionally returns:
 - Base images the image is based on
 - OS/Distro the container is running on
 
+### Suspicious package names
+
+After every scan, osv-scanner compares package names within the same ecosystem
+using edit distance, Unicode homoglyph normalization, and namespace checks. The
+result is printed as a table with the following columns:
+
+- Package Name: The package found by the scan
+- Similar Candidate: The similarly named package
+- Similarity: A score from `0.00` to `1.00`
+- Verdict: `suspicious`, followed by the detection reason
+
+Exact matches are ignored when they come from different sources, such as two
+lockfiles containing the same dependency. JSON output includes the same data in
+the top-level `suspicious_packages` array.
+
 ## Output formats
 
 You can control the format used by the scanner to output results with the `--format` flag.

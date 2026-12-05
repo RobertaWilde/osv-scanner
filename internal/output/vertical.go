@@ -52,6 +52,7 @@ func PrintVerticalResults(vulnResult *models.VulnerabilityResults, outputWriter 
 		}
 	}
 
+	printSuspiciousPackagesTable(outputWriter, 0, vulnResult, false)
 	fmt.Fprint(outputWriter)
 }
 

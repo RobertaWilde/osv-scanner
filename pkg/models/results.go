@@ -21,6 +21,31 @@ type VulnerabilityResults struct {
 	ExperimentalGenericFindings []*inventory.GenericFinding `json:"experimental_generic_findings,omitempty"`
 	ImageMetadata               *ImageMetadata              `json:"image_metadata,omitempty"`
 	LicenseSummary              []LicenseCount              `json:"license_summary,omitempty"`
+	SuspiciousPackages          []SuspiciousPackage         `json:"suspicious_packages,omitempty"`
+}
+
+// SimilarityVerdict is the classification assigned to a package name pair.
+type SimilarityVerdict string
+
+const (
+	SimilarityVerdictSuspicious SimilarityVerdict = "suspicious"
+)
+
+const (
+	SimilarityReasonEditDistance           = "edit-distance-1"
+	SimilarityReasonHomoglyph              = "homoglyph"
+	SimilarityReasonNamespaceImpersonation = "namespace-impersonation"
+)
+
+// SuspiciousPackage describes a package name that resembles another package in
+// the same ecosystem.
+type SuspiciousPackage struct {
+	PackageName      string            `json:"package_name"`
+	SimilarCandidate string            `json:"similar_candidate"`
+	Similarity       float64           `json:"similarity"`
+	Verdict          SimilarityVerdict `json:"verdict"`
+	Ecosystem        string            `json:"ecosystem"`
+	Reasons          []string          `json:"reasons,omitempty"`
 }
 
 type LicenseCount struct {

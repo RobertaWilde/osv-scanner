@@ -60,4 +60,6 @@ func PrintMarkdownTableResults(vulnResult *models.VulnerabilityResults, outputWr
 		printPkgDeprecatedSummary(outputResult, outputWriter)
 		outputDeprecatedPackagesTable.RenderMarkdown()
 	}
+
+	printSuspiciousPackagesTable(outputWriter, 0, vulnResult, true)
 }

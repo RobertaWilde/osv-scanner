@@ -18,7 +18,7 @@ type tableReporter struct {
 }
 
 func (r *tableReporter) PrintResult(vulnResult *models.VulnerabilityResults) error {
-	if len(vulnResult.Results) == 0 && vulnResult.LicenseSummary == nil && !cmdlogger.HasErrored() {
+	if len(vulnResult.Results) == 0 && len(vulnResult.SuspiciousPackages) == 0 && vulnResult.LicenseSummary == nil && !cmdlogger.HasErrored() {
 		// Include a starting newline to separate results from logs.
 		fmt.Fprintf(r.writer, "\nNo issues found\n")
 		return nil

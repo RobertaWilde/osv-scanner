@@ -57,6 +57,8 @@ func PrintTableResults(vulnResult *models.VulnerabilityResults, outputWriter io.
 			buildDeprecatedPackagesTable(outputWriter, terminalWidth, vulnResult)
 		}
 	}
+
+	printSuspiciousPackagesTable(outputWriter, terminalWidth, vulnResult, false)
 }
 
 func newTable(outputWriter io.Writer, terminalWidth int) table.Writer {
