@@ -363,9 +363,7 @@ SBOMLoop:
 			return nil, nil, errors.New(sr.Status.FailureReason)
 		}
 
-		if err := logPluginStatus(sr.PluginStatus, specificPaths, root, filteredPlugins); err != nil {
-			return nil, nil, err
-		}
+		logPluginStatus(sr.PluginStatus, filteredPlugins)
 
 		slices.SortFunc(sr.Inventory.Packages, inventorySort)
 		pkgMap := make(map[*extractor.Package]*extractor.Package)
@@ -399,11 +397,11 @@ SBOMLoop:
 
 	testlogger.EndDirScanMarker()
 
-	// Check if specific paths have been extracted.
-	// This allows us to error if a specific file provided by the user failed to extract, and return an error for them.
+	// Check if specific paths have been extracted, and report any that were
+	// not without aborting the scan, so results from other files are kept.
 	for _, path := range specificPaths {
 		if _, ok := statsCollector.filesExtracted[path]; !ok {
-			return nil, nil, fmt.Errorf("%w: %q", ErrExtractorNotFound, path)
+			cmdlogger.Errorf("%v: %q", ErrExtractorNotFound, path)
 		}
 	}
 
@@ -560,8 +558,7 @@ func dedupPackageVulns(vulns []*inventory.PackageVuln) []*inventory.PackageVuln 
 	return result
 }
 
-func logPluginStatus(statuses []*plugin.Status, specificPaths []string, root string, loadedPlugins []plugin.Plugin) error {
-	var criticalError bool
+func logPluginStatus(statuses []*plugin.Status, loadedPlugins []plugin.Plugin) {
 	for _, status := range statuses {
 		if status == nil || status.Status == nil || status.Status.Status == plugin.ScanStatusSucceeded {
 			continue
@@ -574,11 +571,6 @@ func logPluginStatus(statuses []*plugin.Status, specificPaths []string, root str
 				builder.WriteString("\n\t")
 			}
 			fmt.Fprintf(&builder, "%s: %s", fileError.FilePath, fileError.ErrorMessage)
-
-			// Check if the erroring file was a path specifically passed in (not a result of a file walk)
-			if len(specificPaths) > 0 && slices.Contains(specificPaths, filepath.Join(root, fileError.FilePath)) {
-				criticalError = true
-			}
 		}
 
 		msg := status.Status.FailureReason
@@ -588,10 +580,5 @@ func logPluginStatus(statuses []*plugin.Status, specificPaths []string, root str
 		}
 
 		cmdlogger.Errorf("Error running %s %s: %s", status.Name, scalibrplugin.DeterminePluginType(loadedPlugins, status.Name), msg)
-		if criticalError {
-			return errors.New("extraction failed on specified lockfile")
-		}
 	}
-
-	return nil
 }

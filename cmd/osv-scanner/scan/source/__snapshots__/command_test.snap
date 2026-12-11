@@ -5607,7 +5607,7 @@ No issues found
 
 [TestCommand_LockfileWithExplicitParseAs/absolute_paths_can_have_explicit_parse_as - 2 - stderr]
 Error running javascript/packagelockjson extractor: <rootdir>/testdata/locks-many/yarn.lock: could not extract: invalid character '#' looking for beginning of value
-extraction failed on specified lockfile
+No package sources found, --help for usage information.
 
 ---
 
@@ -5677,14 +5677,32 @@ failed to resolve path: stat <rootdir>/path/to/my:project/package-lock.json: no 
 
 ---
 
-[TestCommand_LockfileWithExplicitParseAs/files_that_error_on_parsing_stop_parsable_files_from_being_checked - 1 - stdout]
+[TestCommand_LockfileWithExplicitParseAs/files_that_error_on_parsing_do_not_stop_parsable_files_from_being_checked - 1 - stdout]
 Scanning dir ./testdata/locks-insecure
 Scanning dir ./testdata/locks-many
+Scanned <rootdir>/testdata/locks-insecure/bun.lock file and found 2 packages
+Scanned <rootdir>/testdata/locks-insecure/composer.lock file and found 1 package
+Scanned <rootdir>/testdata/locks-insecure/osv-scanner-custom.json file and found 2 packages
+Scanned <rootdir>/testdata/locks-many/Gemfile.lock file and found 1 package
+Scanned <rootdir>/testdata/locks-many/composer.lock file and found 1 package
+Scanned <rootdir>/testdata/locks-many/package-lock.json file and found 1 package
+Scanned <rootdir>/testdata/locks-many/yarn.lock file and found 1 package
+Loaded filter from: <rootdir>/testdata/locks-many/osv-scanner-test.toml
+
+Total 1 package affected by 2 known vulnerabilities (1 Critical, 0 High, 0 Medium, 1 Low, 0 Unknown) from 1 ecosystem.
+2 vulnerabilities can be fixed.
+
++-------------------------------------+------+-----------+------------------+---------+---------------+---------------------------------------+
+| OSV URL                             | CVSS | ECOSYSTEM | PACKAGE          | VERSION | FIXED VERSION | SOURCE                                |
++-------------------------------------+------+-----------+------------------+---------+---------------+---------------------------------------+
+| https://osv.dev/GHSA-9f46-5r25-5wfm | 9.8  | Packagist | league/flysystem | 1.0.8   | 1.1.4         | testdata/locks-insecure/composer.lock |
+| https://osv.dev/GHSA-cxf4-7mrp-vvpr | 3.5  | Packagist | league/flysystem | 1.0.8   | 3.35.3        | testdata/locks-insecure/composer.lock |
++-------------------------------------+------+-----------+------------------+---------+---------------+---------------------------------------+
+
 ---
 
-[TestCommand_LockfileWithExplicitParseAs/files_that_error_on_parsing_stop_parsable_files_from_being_checked - 2 - stderr]
+[TestCommand_LockfileWithExplicitParseAs/files_that_error_on_parsing_do_not_stop_parsable_files_from_being_checked - 2 - stderr]
 Error running rust/cargolock extractor: <rootdir>/testdata/locks-insecure/my-package-lock.json: could not extract: toml: line 1: expected '.' or '=', but got '{' instead
-extraction failed on specified lockfile
 
 ---
 
@@ -5758,7 +5776,7 @@ No issues found
 
 [TestCommand_LockfileWithExplicitParseAs/parse-as_takes_priority_even_if_its_wrong - 2 - stderr]
 Error running javascript/packagelockjson extractor: <rootdir>/testdata/locks-many/yarn.lock: could not extract: invalid character '#' looking for beginning of value
-extraction failed on specified lockfile
+No package sources found, --help for usage information.
 
 ---
 
@@ -5842,6 +5860,7 @@ Total 2 packages affected by 13 known vulnerabilities (5 Critical, 5 High, 3 Med
 
 [TestCommand_MoreLockfiles/Podfile.lock_-_Unsupported_ecosystem_should_not_be_scanned - 2 - stderr]
 could not determine extractor suitable to this file: "<rootdir>/testdata/locks-scalibr/Podfile.lock"
+No package sources found, --help for usage information.
 
 ---
 

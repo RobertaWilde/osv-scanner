@@ -252,9 +252,7 @@ func DoContainerScan(actions ScannerActions) (models.VulnerabilityResults, error
 		return models.VulnerabilityResults{}, errors.New(scalibrSR.Status.FailureReason)
 	}
 
-	if err := logPluginStatus(scalibrSR.PluginStatus, nil, "", plugins); err != nil {
-		return models.VulnerabilityResults{}, err
-	}
+	logPluginStatus(scalibrSR.PluginStatus, plugins)
 
 	if inventoryIsEmpty(scalibrSR.Inventory) {
 		return models.VulnerabilityResults{}, ErrNoPackagesFound

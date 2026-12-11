@@ -1109,7 +1109,7 @@ func TestCommand_LockfileWithExplicitParseAs(t *testing.T) {
 			CassetteName: "TestCommand_LockfileWithExplicitParseAs_multiple_output_order_is_deterministic",
 		},
 		{
-			Name: "files_that_error_on_parsing_stop_parsable_files_from_being_checked",
+			Name: "files_that_error_on_parsing_do_not_stop_parsable_files_from_being_checked",
 			Args: []string{
 				"",
 				"source",
@@ -1118,7 +1118,9 @@ func TestCommand_LockfileWithExplicitParseAs(t *testing.T) {
 				filepath.FromSlash("./testdata/locks-insecure"),
 				filepath.FromSlash("./testdata/locks-many"),
 			},
-			Exit: 127,
+			Exit: 1,
+
+			CassetteName: "TestCommand_LockfileWithExplicitParseAs_files_that_error_on_parsing_stop_parsable_files_from_being_checked",
 		},
 		{
 			Name: "parse-as_takes_priority_even_if_its_wrong",
@@ -1128,7 +1130,7 @@ func TestCommand_LockfileWithExplicitParseAs(t *testing.T) {
 				"-L",
 				"package-lock.json:" + filepath.FromSlash("./testdata/locks-many/yarn.lock"),
 			},
-			Exit: 127,
+			Exit: 128,
 
 			CassetteName: testcmd.NoInteractions,
 		},
@@ -1192,7 +1194,7 @@ func TestCommand_LockfileWithExplicitParseAs(t *testing.T) {
 				"-L",
 				"package-lock.json:" + filepath.FromSlash(filepath.Join(cwd, "./testdata/locks-many/yarn.lock")),
 			},
-			Exit: 127,
+			Exit: 128,
 
 			CassetteName: testcmd.NoInteractions,
 		},
@@ -1701,7 +1703,7 @@ func TestCommand_MoreLockfiles(t *testing.T) {
 		{
 			Name: "Podfile.lock_-_Unsupported_ecosystem_should_not_be_scanned",
 			Args: []string{"", "source", "-L", "./testdata/locks-scalibr/Podfile.lock"},
-			Exit: 127,
+			Exit: 128,
 
 			CassetteName: testcmd.NoInteractions,
 		},
