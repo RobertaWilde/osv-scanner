@@ -1,0 +1,17 @@
+{
+  "root": "/home/dev/feedback/uid82215",
+  "B": "/home/dev/feedback/uid82215",
+  "sha": "8e373fd0a612549d78b9843445c79fdc67c9bd45",
+  "wslDistro": "Ubuntu-26.04",
+  "source": {
+    "owner": "google",
+    "repo": "osv-scanner",
+    "sha": "8e373fd0a612549d78b9843445c79fdc67c9bd45"
+  },
+  "fork": {
+    "owner": "RobertaWilde",
+    "repo": "osv-scanner",
+    "cloneUrl": "https://github.com/RobertaWilde/osv-scanner.git"
+  },
+  "at": "2026-12-12T01:21:00.215Z"
+}
